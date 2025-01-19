@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  client-promptq:
+    image: client-promptq:latest-prod
+    build:
+      context: ./client
+    env_file:
+      - ./env/client.prod.env
+    volumes:
+      - ./env/client.prod.env:/app/.env
+    depends_on:
+      - server-promptq
+  server-promptq:
+    image: server-promptq:latest-prod
+    build:
+      context: ./server
+    env_file:
+      - ./env/server.prod.env
+    volumes:
+      - ./env/server.prod.env:/app/.env
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+  nginx-promptq:
+    image: nginx-promptq:latest-prod
+    build:
+      context: ./nginx
+    ports:
+      - "80:80"
+    depends_on:
+      - client-promptq

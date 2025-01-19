@@ -1,0 +1,10 @@
+FROM nginx:1.25.4-alpine
+
+# Copy the NGINX configuration
+COPY nginx.conf.prod /etc/nginx/nginx.conf
+
+# Expose port 80
+EXPOSE 80
+
+# Start NGINX
+CMD ["nginx", "-g", "daemon off;"]

@@ -54,7 +54,11 @@ func GetPendingThreads(db *sql.DB) (threads []Thread, err error) {
 		threads = append(threads, Thread{tid, name})
 	}
 
-	return threads, nil
+	if threads == nil {
+		return []Thread{}, nil
+	} else {
+		return threads, nil
+	}
 }
 
 func GetThreads(db *sql.DB, userId int64) (threads []Thread, err error) {
@@ -77,7 +81,11 @@ func GetThreads(db *sql.DB, userId int64) (threads []Thread, err error) {
 		threads = append(threads, Thread{tid, name})
 	}
 
-	return threads, nil
+	if threads == nil {
+		return []Thread{}, nil
+	} else {
+		return threads, nil
+	}
 }
 
 func CreateThread(db *sql.DB, userId int64, name string) (id int64, tid string, err error) {

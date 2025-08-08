@@ -1,35 +1,33 @@
-# Base image
-FROM node:18-alpine AS builder
+# Build stage
+FROM node:20-alpine AS builder
 
-# Set working directory
 WORKDIR /app
-
-# Copy package files and install dependencies
+# use npm ci for reproducible installs
 COPY package.json package-lock.json ./
-RUN npm install
+RUN npm ci
 
-# Copy the rest of the application files
 COPY . .
-
-# Build the Next.js application
 RUN npm run build
 
-# Stage 2: Production image
-FROM node:18-alpine AS runner
+# Production stage
+FROM node:20-alpine AS runner
 
-# Set working directory
 WORKDIR /app
-
-# Copy built files from the builder stage
-COPY --from=builder /app/.next ./.next
+ENV NODE_ENV=production
+# copy lockfile too, so npm knows exact versions
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/package-lock.json ./package-lock.json
+COPY --from=builder /app/.next ./.next
 COPY --from=builder /app/public ./public
 
-# Install production dependencies
-RUN npm install --only=production
+# install only prod deps
+RUN npm ci --omit=dev
 
-# Expose the port used by the Next.js server
+# non-root user
+RUN addgroup -S next && adduser -S next -G next
+USER next
+
 EXPOSE 3000
+HEALTHCHECK --interval=30s CMD wget --no-verbose --spider http://localhost:3000 || exit 1
 
-# Start the Next.js application
 CMD ["npm", "start"]

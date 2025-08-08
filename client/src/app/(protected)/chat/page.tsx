@@ -40,7 +40,7 @@ export default async function Chat() {
                 </svg>
               </div>
               <h3 className="text-lg font-semibold mb-2">Secure</h3>
-              <p className="text-primary-600">EUTOP conversations are private and encrypted</p>
+              <p className="text-primary-600">Your conversations are private and encrypted</p>
             </div>
             
             <div className="p-6 bg-white rounded-xl shadow-md">
